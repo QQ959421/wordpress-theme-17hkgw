@@ -127,94 +127,23 @@ get_header();
     </div>
 </section>
 
-<!-- 商品数量统计模块 -->
-<section class="product-stats" style="padding: 60px 0; background: #fff;">
-    <div class="container">
-        <div class="section-title">
-            <h2><?php _e( '平台商品统计', '172hkgw' ); ?></h2>
-            <p><?php _e( '实时更新的商品数据统计', '172hkgw' ); ?></p>
-        </div>
-        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 30px;">
-            <div class="stat-item" style="background: linear-gradient(135deg, #0066ff 0%, #00ccff 100%); padding: 40px 30px; border-radius: 12px; color: white; text-align: center;">
-                <div class="stat-number" style="font-size: 48px; font-weight: bold; margin-bottom: 10px;">
-                    <span id="totalProducts"><?php echo esc_html( wp_count_posts( 'product' )->publish ); ?></span>
-                    <span class="stat-unit" style="font-size: 24px; margin-left: 5px;">款</span>
-                </div>
-                <div class="stat-text" style="font-size: 16px; opacity: 0.9;"><?php _e( '在线流量卡套餐', '172hkgw' ); ?></div>
-            </div>
-
-            <div class="stat-item" style="background: linear-gradient(135deg, #00cc88 0%, #00ff99 100%); padding: 40px 30px; border-radius: 12px; color: white; text-align: center;">
-                <div class="stat-number" style="font-size: 48px; font-weight: bold; margin-bottom: 10px;">
-                    <span id="avgPrice"><?php 
-                        $avg_price = 0;
-                        $products = hkgw_get_products( -1 );
-                        $total_price = 0;
-                        $product_count = 0;
-                        if ( $products->have_posts() ) {
-                            while ( $products->have_posts() ) {
-                                $products->the_post();
-                                $price = get_post_meta( get_the_ID(), '_product_price', true );
-                                if ( $price ) {
-                                    $total_price += floatval( $price );
-                                    $product_count++;
-                                }
-                            }
-                            wp_reset_postdata();
-                            $avg_price = $product_count > 0 ? round( $total_price / $product_count, 2 ) : 0;
-                        }
-                        echo esc_html( $avg_price );
-                    ?></span>
-                    <span class="stat-unit" style="font-size: 24px; margin-left: 5px;">元</span>
-                </div>
-                <div class="stat-text" style="font-size: 16px; opacity: 0.9;"><?php _e( '平均月租价格', '172hkgw' ); ?></div>
-            </div>
-
-            <div class="stat-item" style="background: linear-gradient(135deg, #ff6b6b 0%, #ff9999 100%); padding: 40px 30px; border-radius: 12px; color: white; text-align: center;">
-                <div class="stat-number" style="font-size: 48px; font-weight: bold; margin-bottom: 10px;">
-                    <span id="avgFlow"><?php 
-                        $avg_flow = 0;
-                        $products = hkgw_get_products( -1 );
-                        $total_flow = 0;
-                        $flow_count = 0;
-                        if ( $products->have_posts() ) {
-                            while ( $products->have_posts() ) {
-                                $products->the_post();
-                                $flow = get_post_meta( get_the_ID(), '_product_flow', true );
-                                if ( $flow ) {
-                                    $total_flow += floatval( $flow );
-                                    $flow_count++;
-                                }
-                            }
-                            wp_reset_postdata();
-                            $avg_flow = $flow_count > 0 ? round( $total_flow / $flow_count, 0 ) : 0;
-                        }
-                        echo esc_html( $avg_flow );
-                    ?></span>
-                    <span class="stat-unit" style="font-size: 24px; margin-left: 5px;">GB</span>
-                </div>
-                <div class="stat-text" style="font-size: 16px; opacity: 0.9;"><?php _e( '平均流量配置', '172hkgw' ); ?></div>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- 最新文章展示区域 -->
-<section class="articles-section" style="padding: 60px 0; background: #f8f9fa;">
+<section class="articles-section">
     <div class="container">
         <div class="section-title">
             <h2><?php _e( '最新资讯', '172hkgw' ); ?></h2>
             <p><?php _e( '了解最新的号卡资讯和行业动态', '172hkgw' ); ?></p>
         </div>
 
-        <div class="articles-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 30px;">
+        <div class="articles-grid">
             <?php
             $articles = hkgw_get_latest_articles( 3 );
             if ( $articles->have_posts() ) {
                 while ( $articles->have_posts() ) {
                     $articles->the_post();
                     ?>
-                    <div class="article-card" style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: 0.3s; display: flex; flex-direction: column;">
-                        <div class="article-image" style="width: 100%; height: 200px; overflow: hidden;">
+                    <div class="article-card">
+                        <div class="article-image">
                             <?php 
                             if ( has_post_thumbnail() ) {
                                 the_post_thumbnail( 'large', array( 'style' => 'width: 100%; height: 100%; object-fit: cover;' ) );
@@ -223,11 +152,11 @@ get_header();
                             }
                             ?>
                         </div>
-                        <div class="article-content" style="padding: 24px; flex: 1; display: flex; flex-direction: column;">
-                            <div class="article-date" style="font-size: 12px; color: #999; margin-bottom: 8px;"><?php echo get_the_date( 'Y-m-d' ); ?></div>
-                            <h3 class="article-title" style="font-size: 18px; color: #111; font-weight: bold; margin-bottom: 12px; line-height: 1.4; flex-grow: 1;"><a href="<?php the_permalink(); ?>" style="text-decoration: none; color: #111;"><?php the_title(); ?></a></h3>
-                            <p class="article-excerpt" style="font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 16px;"><?php echo wp_trim_words( get_the_excerpt(), 20 ); ?></p>
-                            <a href="<?php the_permalink(); ?>" class="article-link" style="color: #0066ff; text-decoration: none; font-weight: bold; font-size: 14px;"><?php _e( '阅读更多 →', '172hkgw' ); ?></a>
+                        <div class="article-content">
+                            <div class="article-date"><?php echo get_the_date( 'Y-m-d' ); ?></div>
+                            <h3 class="article-title"><a href="<?php the_permalink(); ?>" style="text-decoration: none; color: #111;"><?php the_title(); ?></a></h3>
+                            <p class="article-excerpt"><?php echo wp_trim_words( get_the_excerpt(), 20 ); ?></p>
+                            <a href="<?php the_permalink(); ?>" class="article-link"><?php _e( '阅读更多 →', '172hkgw' ); ?></a>
                         </div>
                     </div>
                     <?php
@@ -242,67 +171,67 @@ get_header();
 </section>
 
 <!-- 特性区域 -->
-<section class="features" style="padding: 60px 0; background: #fff;">
+<section class="features">
     <div class="container">
         <div class="section-title">
             <h2><?php _e( '为什么选择172号卡？', '172hkgw' ); ?></h2>
             <p><?php _e( '我们提供最优质的流量卡分销服务，助力您的业务增长', '172hkgw' ); ?></p>
         </div>
-        <div class="features-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 30px;">
-            <div class="feature-card" style="background: white; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: 0.3s;">
-                <div class="feature-icon" style="font-size: 48px; margin-bottom: 20px;">💰</div>
-                <h3 style="font-size: 20px; margin-bottom: 12px; color: #111;"><?php _e( '全网最高的佣金', '172hkgw' ); ?></h3>
-                <p style="color: #777; font-size: 14px; line-height: 1.6;"><?php _e( '全网最高佣金，注册即享一级代理分佣，赢在起跑线', '172hkgw' ); ?></p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3><?php _e( '全网最高的佣金', '172hkgw' ); ?></h3>
+                <p><?php _e( '全网最高佣金，注册即享一级代理分佣，赢在起跑线', '172hkgw' ); ?></p>
             </div>
-            <div class="feature-card" style="background: white; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: 0.3s;">
-                <div class="feature-icon" style="font-size: 48px; margin-bottom: 20px;">📦</div>
-                <h3 style="font-size: 20px; margin-bottom: 12px; color: #111;"><?php _e( '零库存压力', '172hkgw' ); ?></h3>
-                <p style="color: #777; font-size: 14px; line-height: 1.6;"><?php _e( '所有流量卡品平台一键分销，没有压货库存烦恼，创业路上轻装上阵', '172hkgw' ); ?></p>
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3><?php _e( '零库存压力', '172hkgw' ); ?></h3>
+                <p><?php _e( '所有流量卡品平台一键分销，没有压货库存烦恼，创业路上轻装上阵', '172hkgw' ); ?></p>
             </div>
-            <div class="feature-card" style="background: white; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: 0.3s;">
-                <div class="feature-icon" style="font-size: 48px; margin-bottom: 20px;">⭐</div>
-                <h3 style="font-size: 20px; margin-bottom: 12px; color: #111;"><?php _e( '金牌代理', '172hkgw' ); ?></h3>
-                <p style="color: #777; font-size: 14px; line-height: 1.6;"><?php _e( '日均推广号卡10万单！运营商金牌合作伙伴！安全稳定！', '172hkgw' ); ?></p>
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3><?php _e( '金牌代理', '172hkgw' ); ?></h3>
+                <p><?php _e( '日均推广号卡10万单！运营商金牌合作伙伴！安全稳定！', '172hkgw' ); ?></p>
             </div>
         </div>
     </div>
 </section>
 
 <!-- 数据统计区域 -->
-<section class="stats" style="padding: 60px 0; background: #f8f9fa;">
+<section class="stats">
     <div class="container">
         <div class="section-title">
             <h2><?php _e( '当前服务数据', '172hkgw' ); ?></h2>
             <p><?php _e( '持续增长的数字见证我们的实力与信誉', '172hkgw' ); ?></p>
         </div>
-        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 30px;">
-            <div class="stat-item" style="background: linear-gradient(135deg, #0066ff 0%, #00ccff 100%); padding: 40px 30px; border-radius: 12px; color: white; text-align: center;">
-                <div class="stat-number" style="font-size: 48px; font-weight: bold; margin-bottom: 10px;">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">
                     <span id="partnersCount"><?php echo esc_html( hkgw_get_option( 'hkgw_partners_count', '0' ) ); ?></span>
-                    <span class="stat-unit" style="font-size: 24px; margin-left: 5px;"><?php _e( '万', '172hkgw' ); ?></span>
+                    <span class="stat-unit"><?php _e( '万', '172hkgw' ); ?></span>
                 </div>
-                <div class="stat-text" style="font-size: 16px; opacity: 0.9;"><?php _e( '合作商数量', '172hkgw' ); ?></div>
+                <div class="stat-text"><?php _e( '合作商数量', '172hkgw' ); ?></div>
             </div>
-            <div class="stat-item" style="background: linear-gradient(135deg, #0066ff 0%, #00ccff 100%); padding: 40px 30px; border-radius: 12px; color: white; text-align: center;">
-                <div class="stat-number" style="font-size: 48px; font-weight: bold; margin-bottom: 10px;">
+            <div class="stat-item">
+                <div class="stat-number">
                     <span id="fundingCount"><?php echo esc_html( hkgw_get_option( 'hkgw_funding_count', '0' ) ); ?></span>
-                    <span class="stat-unit" style="font-size: 24px; margin-left: 5px;"><?php _e( '亿', '172hkgw' ); ?></span>
+                    <span class="stat-unit"><?php _e( '亿', '172hkgw' ); ?></span>
                 </div>
-                <div class="stat-text" style="font-size: 16px; opacity: 0.9;"><?php _e( '累计垫资', '172hkgw' ); ?></div>
+                <div class="stat-text"><?php _e( '累计垫资', '172hkgw' ); ?></div>
             </div>
-            <div class="stat-item" style="background: linear-gradient(135deg, #0066ff 0%, #00ccff 100%); padding: 40px 30px; border-radius: 12px; color: white; text-align: center;">
-                <div class="stat-number" style="font-size: 48px; font-weight: bold; margin-bottom: 10px;">
+            <div class="stat-item">
+                <div class="stat-number">
                     <span id="salesCount"><?php echo esc_html( hkgw_get_option( 'hkgw_sales_count', '0' ) ); ?></span>
-                    <span class="stat-unit" style="font-size: 24px; margin-left: 5px;"><?php _e( '亿', '172hkgw' ); ?></span>
+                    <span class="stat-unit"><?php _e( '亿', '172hkgw' ); ?></span>
                 </div>
-                <div class="stat-text" style="font-size: 16px; opacity: 0.9;"><?php _e( '累计销售卡量', '172hkgw' ); ?></div>
+                <div class="stat-text"><?php _e( '累计销售卡量', '172hkgw' ); ?></div>
             </div>
         </div>
     </div>
 </section>
 
 <!-- 常见问题区域 -->
-<section class="home-news" style="padding: 60px 0; background: #fff;">
+<section class="home-news">
     <div class="container">
         <div class="section-title">
             <h2><?php _e( '常见问题', '172hkgw' ); ?></h2>
